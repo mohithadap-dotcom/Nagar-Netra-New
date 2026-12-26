@@ -7,7 +7,11 @@ export async function GET(request: NextRequest) {
   const severity = searchParams.get("severity");
   const status = searchParams.get("status");
 
-  let filtered = [...SEED_POTHOLES];
+  // Assign IDs before filtering so each pothole keeps the same ID in every query
+  let filtered = SEED_POTHOLES.map((p, i) => ({
+    ...p,
+    id: `pothole-${String(i + 1).padStart(3, "0")}`,
+  }));
 
   if (ward) {
     filtered = filtered.filter((p) => p.ward === ward);
@@ -19,10 +23,9 @@ export async function GET(request: NextRequest) {
     filtered = filtered.filter((p) => p.status === status);
   }
 
-  // Add IDs and timestamps for the response
-  const potholes = filtered.map((p, i) => ({
+  // Add reporter and timestamps for the response
+  const potholes = filtered.map((p) => ({
     ...p,
-    id: `pothole-${String(i + 1).padStart(3, "0")}`,
     reported_by: "citizen-demo-001",
     created_at: new Date(
       Date.now() - Math.floor(Math.random() * 30) * 86400000
